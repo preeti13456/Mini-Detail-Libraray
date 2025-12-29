@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Mini Detail Library</title>
+</head>
+
+<body>
+    <h1>Mini Detail Library</h1>
+
+    <h3>All Details</h3>
+    <ul id="details"></ul>
+
+    <h3>Search</h3>
+    <input id="searchText" placeholder="Search details" />
+    <button onclick="search()">Search</button>
+    <ul id="searchResults"></ul>
+
+    <h3>Suggest Detail</h3>
+
+    <select id="host">
+      <option>External Wall</option>
+      <option>Window</option>
+      <option>Internal Wall</option>
+    </select>
+
+    <select id="adjacent">
+      <option>Slab</option>
+      <option>External Wall</option>
+      <option>Floor</option>
+    </select>
+
+    <select id="exposure">
+      <option>External</option>
+      <option>Internal</option>
+    </select>
+
+    <button onclick="suggest()">Suggest</button>
+
+    <pre id="output"></pre>
+
+    <script>
+        const API = "http://localhost:3000";
+
+        fetch(`${API}/details`)
+            .then((res) => res.json())
+            .then((data) => {
+                document.getElementById("details").innerHTML = data
+                    .map((d) => `<li>${d.title}</li>`)
+                    .join("");
+            });
+
+        function search() {
+            const q = document.getElementById("searchText").value;
+            fetch(`${API}/details/search?q=${q}`)
+                .then((res) => res.json())
+                .then((data) => {
+                    document.getElementById("searchResults").innerHTML = data
+                        .map((d) => `<li>${d.title}</li>`)
+                        .join("");
+                });
+        }
+
+        function suggest() {
+            fetch(`${API}/suggest-detail`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        host_element: host.value,
+                        adjacent_element: adjacent.value,
+                        exposure: exposure.value,
+                    }),
+                })
+                .then((res) => res.json())
+                .then((data) => {
+                    document.getElementById("output").textContent = JSON.stringify(
+                        data,
+                        null,
+                        2
+                    );
+                });
+        }
+    </script>
+</body>
+
+</html>
